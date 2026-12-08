@@ -13,6 +13,10 @@
   --color-grade-a: #4d7c0f;
   --color-grade-b: #a15c00;
   --color-grade-c: #b42318;
+  /* 확인왕 왕관(금 · 은 · 동) — bg 5.07 · 5.44 · 6.78, surface 4.73 · 5.07 · 6.33 : 1 */
+  --color-medal-gold: #8a6a00;
+  --color-medal-silver: #5f6b78;
+  --color-medal-bronze: #8b4a1f;
 
   --font-sans: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, -apple-system, "Segoe UI", sans-serif;
 }

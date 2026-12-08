@@ -1,11 +1,13 @@
 import DeployBadge from "@/components/DeployBadge";
 import KpiCard from "@/components/KpiCard";
 import Notice from "@/components/Notice";
+import LiveReviews from "@/components/LiveReviews";
 import PageHeader from "@/components/PageHeader";
+import ReadAloud from "@/components/ReadAloud";
 import { getBuyers } from "@/lib/buyers";
 import Link from "next/link";
 import { int, kst, pct, usd } from "@/lib/format";
-import { getRecentReviews, statusClass } from "@/lib/reviews";
+import { getRecentReviews, speechSummary, statusClass } from "@/lib/reviews";
 
 export const dynamic = "force-dynamic";
 
@@ -13,6 +15,7 @@ export const dynamic = "force-dynamic";
 export default async function Home() {
   const buyers = await getBuyers();
   const recent = (await getRecentReviews(5)).map((r) => ({ ...r, when: kst(r.createdAt) }));
+  const summary = speechSummary(recent); // 읽어 줘: 소리(경상도 말투) · 화면(표준어) 요약
   const total = buyers.length;
   const gradeC = buyers.filter((b) => b.grade === "C");
   const arAll = buyers.reduce((sum, b) => sum + b.openArUsd, 0);
@@ -41,6 +44,8 @@ export default async function Home() {
         <h2 id="recent-reviews" className="text-lg font-semibold text-ink">
           최근 확인 기록
         </h2>
+        <LiveReviews initialId={recent[0]?.id ?? null} />
+        <ReadAloud {...summary} />
         {recent.length === 0 ? (
           <p className="text-sm text-muted">아직 확인 기록이 없습니다</p>
         ) : (

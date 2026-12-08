@@ -4,6 +4,8 @@ import Link from "next/link";
 export const NAV_ITEMS: { href: string; label: string }[] = [
   { href: "/", label: "홈" },
   { href: "/buyers", label: "바이어" },
+  { href: "/play", label: "놀이터" },
+  { href: "/quiz", label: "퀴즈" },
 ];
 
 export default function SiteNav() {

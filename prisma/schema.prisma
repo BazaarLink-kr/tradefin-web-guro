@@ -42,3 +42,11 @@ model Review {
 
   @@index([buyerId])
 }
+
+model QuizScore {
+  id        Int      @id @default(autoincrement())
+  nickname  String
+  score     Int
+  total     Int
+  createdAt DateTime @default(now())
+}
