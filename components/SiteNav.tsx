@@ -6,6 +6,8 @@ export const NAV_ITEMS: { href: string; label: string }[] = [
   { href: "/buyers", label: "바이어" },
   { href: "/play", label: "놀이터" },
   { href: "/quiz", label: "퀴즈" },
+  { href: "/dunning", label: "독촉 승인" },
+  { href: "/audit", label: "감사 기록" },
 ];
 
 export default function SiteNav() {

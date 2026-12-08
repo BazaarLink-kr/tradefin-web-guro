@@ -1,4 +1,6 @@
+import fxSaved from "@/data/fx_fallback.json";
 import DeployBadge from "@/components/DeployBadge";
+import FxTile from "@/components/FxTile";
 import KpiCard from "@/components/KpiCard";
 import Notice from "@/components/Notice";
 import LiveReviews from "@/components/LiveReviews";
@@ -7,6 +9,7 @@ import ReadAloud from "@/components/ReadAloud";
 import { getBuyers } from "@/lib/buyers";
 import Link from "next/link";
 import { int, kst, pct, usd } from "@/lib/format";
+import { kpis } from "@/lib/metrics";
 import { getRecentReviews, speechSummary, statusClass } from "@/lib/reviews";
 
 export const dynamic = "force-dynamic";
@@ -20,6 +23,10 @@ export default async function Home() {
   const gradeC = buyers.filter((b) => b.grade === "C");
   const arAll = buyers.reduce((sum, b) => sum + b.openArUsd, 0);
   const arC = gradeC.reduce((sum, b) => sum + b.openArUsd, 0);
+  // 환율 타일: 달러 합은 lib/metrics.ts로, 9/30 기준 환율은 저장본에서(서버에서 읽어 props로)
+  const k = kpis(buyers);
+  const baseKrw = fxSaved["2026-09-30"].find((r) => r.quote === "KRW")?.rate;
+  const fxBase = { date: "2026-09-30", krw: baseKrw ?? Number.NaN };
 
   return (
     <div className="space-y-6">
@@ -28,6 +35,7 @@ export default async function Home() {
         asof="2026-09-30 · (가상) 합성 데이터"
         line="바이어 채권 · 등급을 휴대폰에서 보는 사내 웹앱입니다. 쪽은 실습에서 하나씩 더합니다."
       />
+      <FxTile cArUsd={k.cArUsd} overdueUsd={k.overdueUsd} overdueCount={k.overdueCount} base={fxBase} />
 
       <section aria-label="요약 숫자" className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         <KpiCard label="바이어" value={`${int(total)}곳`} sub="Supabase DB에서 읽음" />
