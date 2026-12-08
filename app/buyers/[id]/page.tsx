@@ -5,9 +5,13 @@ import { notFound } from "next/navigation";
 import GradeBadge from "@/components/GradeBadge";
 import PageHeader from "@/components/PageHeader";
 import { getBuyer } from "@/lib/buyers";
-import { int, pct, usd } from "@/lib/format";
+import ReviewForm from "@/components/ReviewForm";
+import { int, kst, pct, usd } from "@/lib/format";
+import { getReviews, statusClass } from "@/lib/reviews";
 
-// 바이어 상세 — 요청 때 만든다(generateStaticParams 없음 · 5일차에 DB로 바꿔도 그대로).
+export const dynamic = "force-dynamic";
+
+// 바이어 상세 — 요청 때마다 DB에서 읽는다(generateStaticParams 없음).
 
 type Props = { params: Promise<{ id: string }> };
 
@@ -21,6 +25,7 @@ export default async function Page({ params }: Props) {
   const { id } = await params;
   const b = await getBuyer(id);
   if (!b) notFound();
+  const reviews = (await getReviews(b.id)).map((r) => ({ ...r, when: kst(r.createdAt) }));
 
   const cells: { label: string; value: ReactNode; num?: boolean }[] = [
     { label: "나라", value: b.countryKo },
@@ -68,6 +73,28 @@ export default async function Page({ params }: Props) {
           ))}
         </ul>
         <p className="text-sm text-muted">이 신호들은 확인해 볼 이유이지, 연체의 원인이라는 뜻은 아닙니다.</p>
+      </section>
+
+      <section aria-labelledby="reviews" className="space-y-3">
+        <h2 id="reviews" className="text-lg font-semibold text-ink">
+          확인 기록
+        </h2>
+        <ReviewForm buyerId={b.id} />
+        {reviews.length === 0 ? (
+          <p className="text-sm text-muted">아직 확인 기록이 없습니다</p>
+        ) : (
+          <ul className="divide-y divide-line rounded-lg border border-line">
+            {reviews.map((r) => (
+              <li key={r.id} className="space-y-1 p-3">
+                <span className={statusClass(r.status)}>{r.status}</span>
+                <p className="whitespace-pre-wrap break-words text-ink">{r.memo}</p>
+                <p className="text-sm text-muted">
+                  {r.reviewer} · <span className="num">{r.when}</span>
+                </p>
+              </li>
+            ))}
+          </ul>
+        )}
       </section>
 
       <Link
